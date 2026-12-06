@@ -2,7 +2,7 @@
 
 Wedding website and admission platform for **Gift & Emmanuel**, Saturday **12 December 2026** at **Chatkrum Garden & Hotel**, Mopa Street, after Police Divisional Headquarters, Lugbe, FCT, Abuja, Nigeria (Africa/Lagos). Joining 11:00 AM, reception 3:00 PM.
 
-> **Status:** built and verified locally. **Nothing has been deployed, no DNS or HTTPS has been configured, and no real email has been sent.** SMTP is intentionally unconfigured until the owner supplies credentials. The PostgreSQL schema has been applied to the Aiven database in `.env` and the full RSVP → pass journey was exercised against it (synthetic data removed afterwards). Couple photographs, the love story and any videos are represented by clearly labelled placeholders until supplied. Media runs on local disk until Cloudflare R2 keys are added to `.env`. See [Known limitations](#known-limitations) and [Open owner decisions](#open-owner-decisions).
+> **Status (6 December 2026):** running on the Oracle VPS at `https://ge26.sivarenterprise.com` behind Nginx and a valid Let's Encrypt certificate. HTTP redirects to HTTPS. The API is bound to `127.0.0.1:4000`; its health endpoint reports the Aiven database as connected. VPS integration tests passed against disposable PostgreSQL schemas. **SMTP is unconfigured, so no RSVP email has been delivered; R2 is unconfigured, so media uses local disk.** PM2 has a saved process list but no boot service yet, so reboot persistence remains unverified. Couple photographs, story and videos remain labelled placeholders until supplied. See [Known limitations](#known-limitations) and [Open owner decisions](#open-owner-decisions).
 
 ---
 
@@ -342,22 +342,22 @@ Production bundle from the verified build:
 | --- | --- | --- |
 | `index.html` | 1.22 kB | 0.58 kB |
 | CSS | 20.75 kB | 5.19 kB |
-| Initial JS (`index` + `react` chunks) | 242.26 kB | **74.35 kB** |
+| Initial JS (`index` + `react` chunks) | 292.65 kB | **92.71 kB** |
 | `Rsvp` (lazy) | 8.82 kB | 3.22 kB |
 | `Gallery` (lazy) | 7.51 kB | 2.69 kB |
 | `Pass` (lazy) | 29.08 kB | 11.44 kB |
 | `EventDesk` (lazy) | 30.88 kB | 8.40 kB |
 | zxing scanner (lazy) | 415.99 kB | 108.69 kB |
 
-Initial JS ≈ 74 KB gzip and CSS ≈ 5 KB gzip, within the AGENTS budgets (≤ 180 KB JS, ≤ 50 KB CSS). The scanner is only fetched when scanning on the Event Desk.
+Initial JS ≈ 93 KB gzip and CSS ≈ 5 KB gzip, within the AGENTS budgets (≤ 180 KB JS, ≤ 50 KB CSS). The scanner is only fetched when scanning on the Event Desk.
 
 Coverage highlights (integration tests): valid/invalid/revoked/expired/rotated passes; automatic RSVP and duplicate prevention; declines revoke passes; invitation allowances (auto-approved within allowance, excess pending); companion request bounds; phone/privacy/honeypot validation; hard capacity waitlist; idempotent RSVP; resend without duplicate passes; dashboard login (wrong and correct credentials, case-insensitive username); CSRF and origin rejection; session expiry/logout; no legacy link endpoints; duplicate and partial check-ins; organiser-only reversal with audit; walk-in approval, policy and capacity; summary metrics without double counting; duplicate-name search with masked contacts; CSV formula-injection guard; gallery code enforcement, type/size/quota rejection, immediate publication, derivatives/downloads, reporting, unpublish/republish/delete; outbox not-configured, sent with payload purge, retry/backoff to failure; 250 synthetic attendees with pagination and exports.
 
 Notes:
 
 - API tests live in `apps/api/test` and are executed by Vitest/supertest; the API `tsconfig.json` covers `src`, so `npm run typecheck` does not type-check the API test folder (tests are compiled at runtime and linted).
-- API tests need PostgreSQL. Set `TEST_DATABASE_URL` to a disposable server, or let the suite start its Docker container (`ge2026-test-pg`, port 55432). Each run creates a random schema, migrates it, and drops it afterwards — it never touches the configured production database.
-- No automated Playwright specs are included yet; the critical paths were exercised through API integration tests and a production-build UI smoke test in a desktop browser (Home, RSVP, Gallery, Pass, Event Desk tabs; no console errors). Real-phone camera scanning, multi-device concurrency and HTTPS behaviour still require a rehearsal after deployment.
+- API tests need PostgreSQL. Set `TEST_DATABASE_URL` to a disposable server or use a PostgreSQL server where the suite may create and drop random test schemas. The suite does not start Docker. Each run creates a random schema, migrates it, and drops it afterwards; it does not alter production guest tables.
+- No automated Playwright specs are included yet; the critical paths were exercised through API integration tests and a production-build UI smoke test in a desktop browser (Home, RSVP, Gallery, Pass, Event Desk tabs; no console errors). Real-phone camera scanning and multi-device concurrency still require a rehearsal on HTTPS.
 - Manual verification on 6 December 2026 against the Aiven database: `npm run migrate` applied `001_init.sql`; `/healthz` returned `database: ok`; the shared login (`afolabi`) returned `201` with `HttpOnly`/`SameSite=Strict` cookies, CSRF was enforced on mutations, cross-origin writes were rejected and sign-out revoked the session; every Event Desk tab loaded against the empty database; Home and RSVP rendered with no console errors; a synthetic RSVP produced a pass with a valid QR and the “email not configured” notice, then the synthetic party, pass and outbox row were deleted.
 - No performance field metrics (LCP/CLS/INP) have been measured; only bundle-size budgets are verified.
 
@@ -387,7 +387,7 @@ Notes:
 
 ## Known limitations
 
-- **Not deployed.** No production hosting, DNS, HTTPS, SMTP or real delivery has been verified. No real emails were sent.
+- **Delivery and restart pending.** The site and HTTPS are live, but SMTP and verified sender are absent, so no real email delivery has been tested. PM2 reboot startup remains unconfigured. R2 credentials are absent and media currently uses local disk.
 - **Assets pending.** No couple photographs or videos are present in the repository; the home hero and story chapters display labelled placeholders. The love story has not been invented. Drop assets in and update `packages/shared/src/index.ts` when supplied.
 - **RSVP contacts hidden.** The two confirmed RSVP numbers are stored in configuration with `showPublicly: false`; they are not displayed until the owner approves public display.
 - **Email verification/edit flow.** There is no email-ownership verification or guest self-service edit flow yet. Pass pages are read-only; resend requests are generic and email-based. Organisers can adjust parties from the Event Desk.

@@ -1,6 +1,6 @@
 # Event runbook — GE2026
 
-Operational checklist for the wedding on **Saturday 12 December 2026** (Africa/Lagos). Everything here assumes the API is running on the production host with PostgreSQL, Cloudflare R2 media and HTTPS. Nothing in this repository has been deployed yet; complete the pre-launch checks on the real host with owner approval.
+Operational checklist for the wedding on **Saturday 12 December 2026** (Africa/Lagos). The API is running on the Oracle VPS with PostgreSQL and HTTPS. Media currently uses local disk; SMTP and PM2 reboot startup still require configuration and verification.
 
 ---
 
