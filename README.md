@@ -138,6 +138,7 @@ All variables are read from the repository-root `.env` (server-only). Never expo
 | --- | --- | --- |
 | `NODE_ENV` | `development` | `development`, `test` or `production`. Production enforces secrets and strict CSP. |
 | `PORT` | `4000` | API/SPA listen port. |
+| `LISTEN_HOST` | `127.0.0.1` in production | Bind the API to loopback behind Nginx; development defaults to `0.0.0.0` for LAN testing. |
 | `APP_URL` | `http://localhost:5173` | Public origin used for pass links, QR codes and origin checks. Must match the printed QR destination and HTTPS redirects. |
 | `EVENT_TIMEZONE` | `Africa/Lagos` | Event-local display timezone. |
 | `EXPECTED_ATTENDANCE` | `250` | RSVP planning target; also the initial capacity warning threshold. Not a hard limit. |

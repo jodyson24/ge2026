@@ -48,7 +48,7 @@ async function main(): Promise<void> {
   outbox.start();
 
   const app = createApp(db, config);
-  const server = app.listen(config.port, () => {
+  const server = app.listen(config.port, config.listenHost, () => {
     const actual = server.address();
     const port = typeof actual === 'object' && actual ? actual.port : config.port;
     console.log(`[api] listening on http://localhost:${port} (APP_URL=${config.appUrl})`);

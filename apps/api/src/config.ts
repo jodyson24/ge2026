@@ -13,6 +13,7 @@ const boolish = z
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(0).max(65535).default(4000),
+  LISTEN_HOST: z.string().optional().default(''),
   APP_URL: z.string().url().default('http://localhost:5173'),
   EVENT_TIMEZONE: z.string().min(1).default('Africa/Lagos'),
   EXPECTED_ATTENDANCE: z.coerce.number().int().min(0).max(10000).default(250),
@@ -96,6 +97,7 @@ export interface Config {
   env: 'development' | 'test' | 'production';
   isProduction: boolean;
   port: number;
+  listenHost: string;
   appUrl: string;
   appOrigin: string;
   eventTimezone: string;
@@ -299,6 +301,7 @@ export function loadConfig(overrides: NodeJS.ProcessEnv = {}): Config {
     env: env.NODE_ENV,
     isProduction,
     port: env.PORT,
+    listenHost: trimmed(env.LISTEN_HOST) || (isProduction ? '127.0.0.1' : '0.0.0.0'),
     appUrl,
     appOrigin: new URL(appUrl).origin,
     eventTimezone: env.EVENT_TIMEZONE,
