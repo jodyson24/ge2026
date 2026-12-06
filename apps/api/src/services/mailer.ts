@@ -49,12 +49,38 @@ function writePreview(dir: string, message: MailMessage): void {
 }
 
 export function createMailer(config: Config): Mailer {
+  if (config.brevo) {
+    const brevo = config.brevo;
+    return {
+      configured: true,
+      async send(message) {
+        // Brevo's API accepts attachments but does not support MIME CID references.
+        const html = message.html.replace(/<img\b[^>]*src="cid:[^"]+"[^>]*>/gi,
+          '<p>Your admission QR code is attached. You can also open the digital pass using the link below.</p>');
+        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: { 'api-key': brevo.apiKey, 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({
+            sender: { email: brevo.fromEmail, name: brevo.fromName },
+            to: [{ email: message.to }],
+            replyTo: brevo.replyTo ? { email: brevo.replyTo } : undefined,
+            subject: message.subject,
+            htmlContent: html,
+            textContent: message.text,
+            attachment: message.attachments?.map((item) => ({ name: item.filename, content: item.content.toString('base64') })),
+          }),
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!response.ok) throw new Error(`Brevo API rejected email (HTTP ${response.status}).`);
+      },
+    };
+  }
   if (!config.emailConfigured) {
     return {
       configured: false,
       async send(message) {
         writePreview(config.devMailDir, message);
-        throw new MailNotConfigured('SMTP is not configured.');
+        throw new MailNotConfigured('Email delivery is not configured.');
       },
     };
   }

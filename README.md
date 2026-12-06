@@ -155,7 +155,10 @@ All variables are read from the repository-root `.env` (server-only). Never expo
 | `EVENT_TIMEZONE` | `Africa/Lagos` | Event-local display timezone. |
 | `EXPECTED_ATTENDANCE` | `250` | RSVP planning target; also the initial capacity warning threshold. Not a hard limit. |
 | `HARD_CAPACITY` | empty | Optional hard capacity in individuals. Empty disables it. Staff can also set it from the Event Desk. With a hard limit enabled, excess RSVPs become `capacity_waitlisted`; walk-ins are refused at the limit. |
-| `SMTP_HOST` | empty | SMTP host. Empty means delivery is "not configured" (previews to `storage/dev-mail`). |
+| `BREVO_API_KEY` | empty | Brevo transactional email API key; preferred over SMTP when a sender is set. |
+| `BREVO_MAIL_FROM` | empty | Verified Brevo sender email. |
+| `BREVO_FROM_NAME` | `Gift & Emmanuel 2026` | Brevo sender display name. |
+| `SMTP_HOST` | empty | SMTP fallback host. Delivery is "not configured" when neither Brevo nor SMTP is configured. |
 | `SMTP_PORT` | `587` | SMTP port. |
 | `SMTP_SECURE` | `false` | `true` for implicit TLS (typically port 465); `false` for STARTTLS on 587. |
 | `SMTP_USER` / `SMTP_PASS` | empty | SMTP credentials, if required. |

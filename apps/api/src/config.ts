@@ -35,6 +35,10 @@ const envSchema = z.object({
   SMTP_FROM_NAME: z.string().optional().default('Gift & Emmanuel 2026'),
   SMTP_FROM_EMAIL: z.string().optional().default(''),
   SMTP_REPLY_TO: z.string().optional().default(''),
+  BREVO_API_KEY: z.string().optional().default(''),
+  BREVO_MAIL_FROM: z.string().optional().default(''),
+  BREVO_FROM_EMAIL: z.string().optional().default(''),
+  BREVO_FROM_NAME: z.string().optional().default('Gift & Emmanuel 2026'),
 
   // --- Cloudflare R2 / S3-compatible object storage -----------------------
   // R2_ENDPOINT may include the bucket path, e.g. https://<account>.r2.cloudflarestorage.com/ge26
@@ -104,6 +108,7 @@ export interface Config {
   expectedAttendance: number;
   initialHardCapacity: number | null;
   smtp: SmtpConfig;
+  brevo: { apiKey: string; fromEmail: string; fromName: string; replyTo: string } | null;
   emailConfigured: boolean;
   database: DatabaseConfig;
   mediaRoot: string;
@@ -317,7 +322,10 @@ export function loadConfig(overrides: NodeJS.ProcessEnv = {}): Config {
       fromEmail: env.SMTP_FROM_EMAIL ?? '',
       replyTo: env.SMTP_REPLY_TO ?? '',
     },
-    emailConfigured: Boolean(env.SMTP_HOST && env.SMTP_FROM_EMAIL),
+    brevo: env.BREVO_API_KEY && (env.BREVO_MAIL_FROM || env.BREVO_FROM_EMAIL)
+      ? { apiKey: env.BREVO_API_KEY, fromEmail: env.BREVO_MAIL_FROM || env.BREVO_FROM_EMAIL.replace(/^.*<([^<>]+)>.*$/, '$1'), fromName: env.BREVO_FROM_NAME, replyTo: env.SMTP_REPLY_TO }
+      : null,
+    emailConfigured: Boolean((env.BREVO_API_KEY && (env.BREVO_MAIL_FROM || env.BREVO_FROM_EMAIL)) || (env.SMTP_HOST && env.SMTP_FROM_EMAIL)),
     database,
     mediaRoot: resolveFromRoot(env.MEDIA_STORAGE_PATH ?? './storage/media'),
     mediaDriver,

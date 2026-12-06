@@ -149,7 +149,7 @@ export class OutboxProcessor {
           await run(
             this.db,
             `UPDATE notification_outbox SET status = 'not_configured', last_error = ?, updated_at = ? WHERE id = ?`,
-            'SMTP is not configured.',
+            'Email delivery is not configured.',
             this.clock().toISOString(),
             row.id,
           );
@@ -184,7 +184,7 @@ export class OutboxProcessor {
             await run(
               this.db,
               `UPDATE notification_outbox SET status = 'not_configured', last_error = ?, updated_at = ? WHERE id = ?`,
-              'SMTP is not configured.',
+              'Email delivery is not configured.',
               this.clock().toISOString(),
               row.id,
             );
