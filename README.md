@@ -2,7 +2,7 @@
 
 Wedding website and admission platform for **Gift & Emmanuel**, Saturday **12 December 2026** at **Chatkrum Garden & Hotel**, Mopa Street, after Police Divisional Headquarters, Lugbe, FCT, Abuja, Nigeria (Africa/Lagos). Joining 11:00 AM, reception 3:00 PM.
 
-> **Status (6 December 2026):** running on the Oracle VPS at `https://ge26.sivarenterprise.com` behind Nginx and a valid Let's Encrypt certificate. HTTP redirects to HTTPS. The API is bound to `127.0.0.1:4000`; its health endpoint reports the Aiven database as connected. VPS integration tests passed against disposable PostgreSQL schemas. **SMTP is unconfigured, so no RSVP email has been delivered; R2 is unconfigured, so media uses local disk.** PM2 has a saved process list but no boot service yet, so reboot persistence remains unverified. Couple photographs, story and videos remain labelled placeholders until supplied. See [Known limitations](#known-limitations) and [Open owner decisions](#open-owner-decisions).
+> **Status (6 December 2026):** running on the Oracle VPS at `https://ge26.sivarenterprise.com` behind Nginx and a valid Let's Encrypt certificate. HTTP redirects to HTTPS. The API is bound to `127.0.0.1:4000`; its health endpoint reports the Aiven database as connected. VPS integration tests passed against disposable PostgreSQL schemas. **SMTP is unconfigured, so no RSVP email has been delivered; R2 is unconfigured, so media uses local disk.** PM2 has a saved process list but no boot service yet, so reboot persistence remains unverified. Supplied pre-wedding portraits are used on the site; story text and videos remain placeholders until supplied. See [Known limitations](#known-limitations) and [Open owner decisions](#open-owner-decisions).
 
 ---
 
@@ -66,6 +66,8 @@ storage/        Local scratch (gitignored): upload quarantine, backups, dev-mail
 ---
 
 ## Requirements
+
+The supplied original PNG portraits remain in `apps/web/src/assets/` on the owner's workstation and are Git-ignored. The 480px and 864px metadata-free WebP copies in `apps/web/public/photos/` are committed and deployed. Run `npm run photos:build` after adding or changing originals, then update `EVENT.photos` in `packages/shared/src/index.ts`.
 
 - **Node.js >= 20** (verified on Node 24) and npm 10+ (workspaces, committed lockfile).
 - A PostgreSQL database (the Aiven instance in `.env`, or any PostgreSQL 14+ server). SSL is negotiated automatically for non-localhost hosts.
@@ -388,7 +390,7 @@ Notes:
 ## Known limitations
 
 - **Delivery and restart pending.** The site and HTTPS are live, but SMTP and verified sender are absent, so no real email delivery has been tested. PM2 reboot startup remains unconfigured. R2 credentials are absent and media currently uses local disk.
-- **Assets pending.** No couple photographs or videos are present in the repository; the home hero and story chapters display labelled placeholders. The love story has not been invented. Drop assets in and update `packages/shared/src/index.ts` when supplied.
+- **Story and video pending.** The supplied couple photographs are live on the home page and gallery. The chapter text remains labelled placeholder copy because the couple's story has not been supplied; no video has been supplied.
 - **RSVP contacts hidden.** The two confirmed RSVP numbers are stored in configuration with `showPublicly: false`; they are not displayed until the owner approves public display.
 - **Email verification/edit flow.** There is no email-ownership verification or guest self-service edit flow yet. Pass pages are read-only; resend requests are generic and email-based. Organisers can adjust parties from the Event Desk.
 - **Single party pass mode.** One pass per party showing approved headcount, with individual attendee records for partial arrivals. Separate per-person pass mode (P2) is not implemented.

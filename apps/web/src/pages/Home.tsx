@@ -5,6 +5,7 @@ import type { PublicEventInfo } from '@ge2026/shared';
 import { api, errorMessage } from '../lib/api';
 import { Countdown } from '../components/Countdown';
 import { Reveal } from '../components/Reveal';
+import { photoUrl } from '../lib/photos';
 
 export function Home() {
   const [info, setInfo] = useState<PublicEventInfo | null>(null);
@@ -75,12 +76,15 @@ export function Home() {
           </div>
           <Reveal className="hero__frame">
             <div className="hero__media">
-              <div>
-                <div className="hero__monogram">G&amp;E</div>
-                <p className="hero__media-note">
-                  Photography placeholder — the couple&rsquo;s photographs will appear here
-                </p>
-              </div>
+              <img
+                src={photoUrl(EVENT.photos.hero)}
+                srcSet={`${photoUrl(EVENT.photos.hero, 480)} 480w, ${photoUrl(EVENT.photos.hero)} 864w`}
+                sizes="(max-width: 879px) 100vw, 45vw"
+                alt="Gift and Emmanuel in red traditional attire"
+                width="864"
+                height="1080"
+                fetchPriority="high"
+              />
             </div>
             <div className="hero__ticket">{EVENT.couple.hashtag} · {EVENT.wedding.shortDate}</div>
           </Reveal>
@@ -101,11 +105,17 @@ export function Home() {
             {EVENT.story.map((chapter, index) => (
               <Reveal key={chapter.id}>
                 <div className={`story-grid${index % 2 === 1 ? ' story-grid--flip' : ''}`}>
-                  <div className="story-grid__media" role="img" aria-label="Photograph placeholder">
-                    <span>
-                      Photograph placeholder. Add a licensed or supplied photograph in the shared
-                      event configuration.
-                    </span>
+                  <div className="story-grid__media">
+                    <img
+                      src={photoUrl(chapter.image)}
+                      srcSet={`${photoUrl(chapter.image, 480)} 480w, ${photoUrl(chapter.image)} 864w`}
+                      sizes="(max-width: 799px) 100vw, 50vw"
+                      alt={`Pre-wedding portrait ${index + 1}`}
+                      width="864"
+                      height="1080"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                   <div>
                     {chapter.placeholder && <span className="placeholder-flag">Placeholder text</span>}
@@ -116,6 +126,31 @@ export function Home() {
                 </div>
               </Reveal>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="preview-heading">
+        <div className="container">
+          <div className="section__head">
+            <p className="section__kicker">Pre-wedding portraits</p>
+            <h2 id="preview-heading">A glimpse of Gift &amp; Emmanuel</h2>
+          </div>
+          <div className="photo-preview">
+            {EVENT.photos.preview.map((name, index) => (
+              <img
+                key={name}
+                src={photoUrl(name, 480)}
+                alt={`Pre-wedding photograph ${index + 1}`}
+                width="480"
+                height="600"
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </div>
+          <div className="center mt-2">
+            <Link className="btn btn--ghost" to="/gallery">See all photographs</Link>
           </div>
         </div>
       </section>

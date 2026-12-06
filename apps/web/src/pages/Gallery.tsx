@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { EVENT } from '@ge2026/shared';
 import type { MediaItem } from '@ge2026/shared';
 import { api, ApiError, errorMessage } from '../lib/api';
+import { photoUrl } from '../lib/photos';
 
 const PAGE_SIZE = 24;
 
@@ -15,6 +16,7 @@ export function Gallery() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<MediaItem | null>(null);
+  const [portrait, setPortrait] = useState<string | null>(null);
 
   const [showUpload, setShowUpload] = useState(false);
   const [code, setCode] = useState('');
@@ -51,6 +53,18 @@ export function Gallery() {
       .then((data) => setAlbums(data.albums))
       .catch(() => setAlbums([]));
   }, []);
+
+  useEffect(() => {
+    if (!portrait && !lightbox) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPortrait(null);
+        setLightbox(null);
+      }
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [portrait, lightbox]);
 
   function chooseAlbum(next: string | null) {
     setAlbum(next);
@@ -119,6 +133,34 @@ export function Gallery() {
         <h1 style={{ fontSize: 'clamp(2.2rem, 6vw, 3.2rem)' }}>Moments, as they happen</h1>
         <p className="section__lede">{EVENT.gallery.intro}</p>
       </div>
+
+      <section aria-labelledby="portraits-heading" style={{ marginBottom: '3rem' }}>
+        <div className="section__head">
+          <p className="section__kicker">From the couple</p>
+          <h2 id="portraits-heading">Pre-wedding portraits</h2>
+        </div>
+        <div className="gallery-grid">
+          {EVENT.photos.gallery.map((name, index) => (
+            <figure className="gallery-tile" key={name}>
+              <button
+                type="button"
+                className="tile-open"
+                onClick={() => setPortrait(name)}
+                aria-label={`Open pre-wedding photograph ${index + 1}`}
+              >
+                <img
+                  src={photoUrl(name, 480)}
+                  alt={`Pre-wedding photograph ${index + 1}`}
+                  width="480"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+            </figure>
+          ))}
+        </div>
+      </section>
 
       {reportMessage && <div className="notice notice--ok">{reportMessage}</div>}
 
@@ -250,7 +292,7 @@ export function Gallery() {
         <div className="card center">
           <h3>No photographs yet</h3>
           <p className="muted" style={{ marginBottom: 0 }}>
-            Be the first to share a moment from the celebration.
+            Be the first to share a moment from the celebration. The couple&rsquo;s pre-wedding portraits are above.
           </p>
         </div>
       )}
@@ -352,6 +394,29 @@ export function Gallery() {
               >
                 Report
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {portrait && (
+        <div
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pre-wedding photograph"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setPortrait(null);
+          }}
+        >
+          <button type="button" className="btn btn--light lightbox__close" onClick={() => setPortrait(null)}>
+            Close
+          </button>
+          <div className="lightbox__inner">
+            <img src={photoUrl(portrait)} alt="Selected pre-wedding photograph" />
+            <div className="lightbox__bar">
+              <a className="btn btn--light btn--sm" href={photoUrl(portrait)} download>
+                Download photograph
+              </a>
             </div>
           </div>
         </div>

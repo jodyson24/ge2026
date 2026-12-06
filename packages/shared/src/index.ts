@@ -61,6 +61,18 @@ export const EVENT = {
     { name: 'Dusty Pink', hex: '#D4A5B0' },
     { name: 'Champagne', hex: '#F4E1B9' },
   ],
+  photos: {
+    hero: 'main',
+    preview: ['1003433858', '1003433864', '1003433875', '1003597537'],
+    gallery: [
+      'main', '1003433856', '1003433857', '1003433858', '1003433859',
+      '1003433860', '1003433861', '1003433862', '1003433863',
+      '1003433864', '1003433865', '1003433866', '1003433867',
+      '1003433869', '1003433870', '1003433871', '1003433873',
+      '1003433875', '1003433876', '1003433881', '1003597537',
+      '1003597538', '1003597539',
+    ],
+  },
   // Placeholder chapters. Do not invent relationship milestones; supply the
   // couple's own words here and set placeholder to false.
   story: [
@@ -69,15 +81,15 @@ export const EVENT = {
       kicker: 'Chapter One',
       title: 'The beginning',
       body: 'This chapter is reserved for Gift and Emmanuel’s own words. It is shown as a placeholder until their story is supplied — no details have been invented.',
-      image: null as string | null,
+      image: '1003433857',
       placeholder: true,
     },
     {
       id: 'chapter-two',
       kicker: 'Chapter Two',
       title: 'The journey',
-      body: 'Another chapter will live here once the couple share it. Add the text and a photograph in the shared event configuration.',
-      image: null as string | null,
+      body: 'This chapter will carry Gift and Emmanuel’s own words once they share them.',
+      image: '1003433863',
       placeholder: true,
     },
     {
@@ -85,7 +97,7 @@ export const EVENT = {
       kicker: 'Chapter Three',
       title: 'The forever yes',
       body: 'Placeholder for the proposal or engagement story. Replace only with details the couple confirm.',
-      image: null as string | null,
+      image: '1003433870',
       placeholder: true,
     },
   ],
