@@ -2,7 +2,17 @@
 
 Wedding website and admission platform for **Gift & Emmanuel**, Saturday **12 December 2026** at **Chatkrum Garden & Hotel**, Mopa Street, after Police Divisional Headquarters, Lugbe, FCT, Abuja, Nigeria (Africa/Lagos). Joining 11:00 AM, reception 3:00 PM.
 
-> **Status (6 December 2026):** running on the Oracle VPS at `https://ge26.sivarenterprise.com` behind Nginx and a valid Let's Encrypt certificate. HTTP redirects to HTTPS. The API is bound to `127.0.0.1:4000`; its health endpoint reports the Aiven database as connected. VPS integration tests passed against disposable PostgreSQL schemas. **SMTP is unconfigured, so no RSVP email has been delivered; R2 is unconfigured, so media uses local disk.** PM2 has a saved process list but no boot service yet, so reboot persistence remains unverified. Supplied pre-wedding portraits are used on the site; story text and videos remain placeholders until supplied. See [Known limitations](#known-limitations) and [Open owner decisions](#open-owner-decisions).
+> **Project status: Completed at the owner's request (6 December 2026).** The website and admission platform are live at `https://ge26.sivarenterprise.com` behind Nginx and a valid Let's Encrypt certificate. HTTP redirects to HTTPS. The API is bound to `127.0.0.1:4000`; its health endpoint reports the Aiven database as connected. VPS integration tests passed against disposable PostgreSQL schemas. Code-free gallery upload and sanitised download were verified over live HTTPS with synthetic media that was removed afterward. **Operational follow-up remains:** SMTP is unconfigured, so no RSVP email has been delivered; R2 is unconfigured, so media uses local disk; PM2 has no boot service, so reboot persistence remains unverified. Supplied pre-wedding portraits are used on the site; story text and videos remain placeholders until supplied. See [Known limitations](#known-limitations) and [Open owner decisions](#open-owner-decisions).
+
+## Completion checklist
+
+- [x] Public website, RSVP, passes, event desk, gallery and PostgreSQL migrations implemented and deployed.
+- [x] Lint, type checks, production build and PostgreSQL integration tests run; live HTTPS health, upload and download verified.
+- [x] Supplied couple photographs integrated into the home page and gallery.
+- [ ] Configure and verify SMTP delivery to an owner-controlled mailbox.
+- [ ] Configure PM2 boot startup and verify recovery after a controlled reboot.
+- [ ] Confirm durable media storage/backup, retention and restore procedure; R2 remains unconfigured.
+- [ ] Rehearse scanner and critical journeys on real phones; automated Playwright specs are not yet present.
 
 ---
 
