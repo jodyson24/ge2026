@@ -130,9 +130,7 @@ export const rsvpSchema = z.object({
   attending: z.boolean(),
   companionCount: z.number().int().min(0).max(10).default(0),
   companionNames: z.array(z.string().trim().min(1).max(120)).max(10).default([]),
-  privacyAck: z.literal(true, {
-    errorMap: () => ({ message: 'Please acknowledge the privacy notice.' }),
-  }),
+  privacyAck: z.literal(true, 'Please acknowledge the privacy notice.'),
   whatsappConsent: z.boolean().default(false),
   website: z.string().max(0).optional(),
 });
