@@ -2,14 +2,14 @@
 
 Wedding website and admission platform for **Gift & Emmanuel**, Saturday **12 December 2026** at **Chatkrum Garden & Hotel**, Mopa Street, after Police Divisional Headquarters, Lugbe, FCT, Abuja, Nigeria (Africa/Lagos). Joining 11:00 AM, reception 3:00 PM.
 
-> **Project status: Completed at the owner's request (6 December 2026).** The website and admission platform are live at `https://ge26.sivarenterprise.com` behind Nginx and a valid Let's Encrypt certificate. HTTP redirects to HTTPS. The API is bound to `127.0.0.1:4000`; its health endpoint reports the Aiven database as connected. VPS integration tests passed against disposable PostgreSQL schemas. Code-free gallery upload and sanitised download were verified over live HTTPS with synthetic media that was removed afterward. **Operational follow-up remains:** SMTP is unconfigured, so no RSVP email has been delivered; R2 is unconfigured, so media uses local disk; PM2 has no boot service, so reboot persistence remains unverified. Supplied pre-wedding portraits are used on the site; story text and videos remain placeholders until supplied. See [Known limitations](#known-limitations) and [Open owner decisions](#open-owner-decisions).
+> **Project status: Completed and deployed at the owner's request (6 December 2026).** The site is live at `https://ge26.sivarenterprise.com` with HTTPS and a connected PostgreSQL database. VPS lint, type checks, 56 tests and production build passed. Brevo transactional email is configured; an owner-authorised test to `joshua.adegbola20@gmail.com` was recorded as `delivered` by Brevo. Code-free gallery upload and sanitised download were verified over live HTTPS with synthetic media removed afterward. **Operational follow-up remains:** R2 is unconfigured, so media uses local disk; PM2 reboot persistence remains unverified; real-phone scanner rehearsal is pending. Supplied portraits are used; story text and videos remain placeholders. See [Known limitations](#known-limitations).
 
 ## Completion checklist
 
 - [x] Public website, RSVP, passes, event desk, gallery and PostgreSQL migrations implemented and deployed.
 - [x] Lint, type checks, production build and PostgreSQL integration tests run; live HTTPS health, upload and download verified.
 - [x] Supplied couple photographs integrated into the home page and gallery.
-- [ ] Configure and verify SMTP delivery to an owner-controlled mailbox.
+- [x] Configure Brevo API delivery and verify a delivered test message to an owner-designated mailbox.
 - [ ] Configure PM2 boot startup and verify recovery after a controlled reboot.
 - [ ] Confirm durable media storage/backup, retention and restore procedure; R2 remains unconfigured.
 - [ ] Rehearse scanner and critical journeys on real phones; automated Playwright specs are not yet present.
@@ -57,7 +57,7 @@ Wedding website and admission platform for **Gift & Emmanuel**, Saturday **12 De
 - PostgreSQL with migrations, foreign keys, advisory-locked transactions for capacity/check-in, indexes and parameterised SQL throughout (`pg`).
 - Transactional check-in with unique active admission and idempotency replay; duplicate scans report `already_admitted` and never double-count.
 - Opaque 256-bit pass tokens stored as SHA-256 hash plus AES-256-GCM-encrypted copy for queued email; never sequential or PII-derived.
-- Encrypted notification outbox with bounded retry/backoff (6 attempts), payload purge on success, `not_configured` when SMTP is absent. Confirmation email embeds the pass QR (CID) with plain-text fallback and pass link.
+- Encrypted notification outbox with bounded retry/backoff (6 attempts), payload purge on success, `not_configured` when no provider is configured. SMTP embeds the pass QR with CID; Brevo API attaches the QR image and includes the pass link.
 - Gallery ingestion with magic-byte allowlist, size/quota/disk checks, random storage keys, Sharp WebP derivatives with EXIF/GPS stripped, quarantine for rejected files. Originals and derivatives are written to Cloudflare R2 through an S3-compatible adapter (local disk fallback for development and tests).
 - CSV exports (`guests`, `attendance`, `register`) with UTF-8 BOM and formula-injection protection; the emergency register masks contact details.
 - Rate limits, security headers/CSP in production, origin checks, CSRF double-submit for staff mutations, audit trail.
@@ -116,7 +116,7 @@ npm run dev
 - Web: http://localhost:5173 (Vite proxies `/api` and `/healthz` to the API).
 - API: http://localhost:4000, health check at `/healthz` (reports database connectivity and the active media driver).
 - Event desk: http://localhost:5173/event-desk — sign in with `DASHBOARD_USERNAME` and the password in `DASHBOARD_PASSWORD_FILE` (the development fallback is `afolabi`).
-- Without SMTP, notification previews are written as JSON to `storage/dev-mail/` and outbox rows show `not_configured`.
+- Without Brevo or SMTP, notification previews are written as JSON to `storage/dev-mail/` and outbox rows show `not_configured`.
 
 The seed deterministically creates 250 synthetic individuals across mixed party sizes (including some declined parties) so the Event Desk can be exercised. It is **not** real guest data. `--reset` without `--yes` is refused. Seeding refuses to overwrite an existing guest roster unless `--reset --yes` is given.
 
@@ -397,7 +397,7 @@ Notes:
 
 ## Known limitations
 
-- **Delivery and restart pending.** The site and HTTPS are live, but SMTP and verified sender are absent, so no real email delivery has been tested. PM2 reboot startup remains unconfigured. R2 credentials are absent and media currently uses local disk.
+- **Restart and storage follow-up.** Brevo API delivery was verified with a `delivered` event for the owner-designated test address. The initial test using `noreply@sivarenterprise.com` was rejected because that sender is not verified; the protected VPS setting now uses the active sender in the Brevo account. PM2 reboot startup remains unverified. R2 credentials are absent and media currently uses local disk.
 - **Story and video pending.** The supplied couple photographs are live on the home page and gallery. The chapter text remains labelled placeholder copy because the couple's story has not been supplied; no video has been supplied.
 - **RSVP contacts hidden.** The two confirmed RSVP numbers are stored in configuration with `showPublicly: false`; they are not displayed until the owner approves public display.
 - **Email verification/edit flow.** There is no email-ownership verification or guest self-service edit flow yet. Pass pages are read-only; resend requests are generic and email-based. Organisers can adjust parties from the Event Desk.
@@ -416,7 +416,7 @@ Notes:
 ## Open owner decisions
 
 1. Verify the domain/DNS and the **actual destination encoded in printed invitations**; confirm hosting and persistent storage.
-2. Supply SMTP credentials and a verified sender so confirmation, decline, companion-approval and resend emails can leave the outbox.
+2. Authenticate `sivarenterprise.com` in Brevo before switching the sender to `noreply@sivarenterprise.com`; the current active Brevo sender is configured in the protected server environment file.
 3. Approve (or decline) public display of the RSVP phone numbers.
 4. Provide the couple's story text, photographs and any videos; confirm hero crops.
 5. Decide whether to enable a hard capacity and choose the walk-in policy for event day.
