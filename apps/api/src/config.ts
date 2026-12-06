@@ -52,7 +52,7 @@ const envSchema = z.object({
 
   SESSION_SECRET: z.string().optional().default(''),
   OUTBOX_ENCRYPTION_KEY: z.string().optional().default(''),
-  GALLERY_UPLOAD_CODE: z.string().optional().default(''),
+  GUEST_UPLOADS_ENABLED: boolish.default(true),
 
   // --- Shared dashboard login --------------------------------------------
   DASHBOARD_USERNAME: z.string().optional().default('afolabi'),
@@ -113,7 +113,7 @@ export interface Config {
   mediaQuotaBytes: number;
   sessionSecret: string;
   outboxKey: string;
-  galleryUploadCode: string;
+  guestUploadsEnabled: boolean;
   dashboardUsername: string;
   dashboardPassword: string;
   staffSessionHours: number;
@@ -326,7 +326,7 @@ export function loadConfig(overrides: NodeJS.ProcessEnv = {}): Config {
     mediaQuotaBytes: env.MEDIA_QUOTA_MB * 1024 * 1024,
     sessionSecret,
     outboxKey,
-    galleryUploadCode: env.GALLERY_UPLOAD_CODE ?? '',
+    guestUploadsEnabled: env.GUEST_UPLOADS_ENABLED,
     dashboardUsername,
     dashboardPassword,
     staffSessionHours: env.STAFF_SESSION_HOURS,

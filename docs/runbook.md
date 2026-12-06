@@ -22,7 +22,7 @@ Operational checklist for the wedding on **Saturday 12 December 2026** (Africa/L
 - [ ] `MEDIA_STORAGE_PATH` (upload scratch, quarantine, backups) has free space ≥ media quota + backups + 20% headroom.
 - [ ] `EXPECTED_ATTENDANCE=250`; decide `HARD_CAPACITY` (empty = no hard limit). With a hard limit on, excess RSVPs are waitlisted and walk-ins are refused at the limit.
 - [ ] Dashboard login: `DASHBOARD_USERNAME` and the protected `DASHBOARD_PASSWORD_FILE` set to a unique password, shared privately with the couple, planner and gate team, and `STAFF_SESSION_HOURS` long enough for event day (e.g. 18–24).
-- [ ] `GALLERY_UPLOAD_CODE` generated (`npm run upload:code -- --write-env`) and distributed to guests who should upload.
+- [ ] Confirm `GUEST_UPLOADS_ENABLED=true`; guests can upload without a code, so monitor media quota, reports and the public gallery.
 - [ ] API starts cleanly and `/healthz` returns `{ "ok": true }`.
 
 ### Email
@@ -99,7 +99,7 @@ Operational checklist for the wedding on **Saturday 12 December 2026** (Africa/L
 | --- | --- |
 | Site/API down | Check process, reverse proxy and certificate; restart the API (migrations are idempotent); confirm `/healthz`; if storage is unavailable, restore from the latest backup. Switch gates to the paper register and record every admission. |
 | Database errors or slow writes | Check the Aiven status page and connection limits (`DATABASE_POOL_MAX`); confirm `/healthz` reports `database: ok`. Capacity and check-in writes serialise on an advisory lock, so retry rather than duplicating a scan. |
-| Local disk nearly full | Stop guest uploads (clear `GALLERY_UPLOAD_CODE` and restart, or announce on the day); move older backups/dev-mail off-site and remove local copies per policy. Media in R2 is unaffected. |
+| Local disk nearly full | Set `GUEST_UPLOADS_ENABLED=false` and restart the API; move older backups/dev-mail off-site and remove local copies per policy. Media in R2 is unaffected. |
 | Email failing | Event Desk shows `failed` with the provider error; fix credentials/sender verification, then retry from Notifications. Delivery failure never invalidates a pass — rely on the pass page and organiser resend/rotate. |
 | Suspicious upload | Report in the gallery (organiser can enable auto-unpublish) or unpublish/delete immediately; keep the audit trail. |
 | Compromised login or device | Change the protected dashboard password file and restart the API (all existing sessions keep working until they expire — revoke them by clearing `staff_sessions` if urgent). Sign the device out; rotate any pass that may have leaked. |
@@ -113,7 +113,7 @@ Operational checklist for the wedding on **Saturday 12 December 2026** (Africa/L
 1. Take a final backup and copy it off-site.
 2. Export `attendance` (and `guests` if needed) for the couple; store securely.
 3. Reconcile paper-register entries with the system; add any missing walk-ins/check-ins through the audited organiser flows while records are fresh.
-4. Rotate/disable guest uploads (`GALLERY_UPLOAD_CODE` empty → restart), change the dashboard password file and clear staff sessions.
+4. Disable guest uploads (`GUEST_UPLOADS_ENABLED=false` → restart), change the dashboard password file and clear staff sessions.
 5. Agree the retention window with the owner, then, after a final backup:
    - `npm run seed -- --reset --yes` clears guests, passes, check-ins, media records, staff sessions and notifications while preserving event settings.
    - Delete R2 objects, local backups and dev-mail per the agreed policy.
@@ -126,7 +126,6 @@ Operational checklist for the wedding on **Saturday 12 December 2026** (Africa/L
 ```bash
 npm run backup                                   # JSONL table export + manifest (+ local media)
 npm run dashboard:credentials                    # remind yourself who can sign in
-npm run upload:code -- --write-env               # rotate guest upload code; restart API
 npm run invitations:import -- --file roster.csv
 npm run migrate
 npm run qr                                       # docs/qr/{landing,rsvp}.png for APP_URL

@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import path from 'node:path';
 import { Router } from 'express';
 import multer from 'multer';
@@ -13,7 +12,7 @@ import {
 } from '@ge2026/shared';
 import type { Config } from '../config.js';
 import type { Db } from '../db.js';
-import { ApiError, errors } from '../http/errors.js';
+import { errors } from '../http/errors.js';
 import {
   asyncHandler,
   parseBody,
@@ -21,7 +20,6 @@ import {
   routeParam,
   sendMediaFile,
 } from '../http/middleware.js';
-import { safeEqual } from '../lib/tokens.js';
 import {
   galleryAlbums,
   ingestUploads,
@@ -38,16 +36,6 @@ import {
   publicRsvpState,
   resendPassEmail,
 } from '../services/rsvp.js';
-
-function cleanupFiles(files: Express.Multer.File[]): void {
-  for (const file of files) {
-    try {
-      fs.rmSync(file.path, { force: true });
-    } catch {
-      // Best effort cleanup of quarantined uploads.
-    }
-  }
-}
 
 export function publicRouter(db: Db, config: Config): Router {
   const router = Router();
@@ -184,21 +172,16 @@ export function publicRouter(db: Db, config: Config): Router {
   router.post(
     '/gallery/uploads',
     uploadLimiter,
+    (_req, _res, next) => {
+      if (!config.guestUploadsEnabled) {
+        return next(errors.notConfigured('Guest uploads are temporarily unavailable. Please try again later.'));
+      }
+      next();
+    },
     upload.array('files', config.maxUploadBatch),
     asyncHandler(async (req, res) => {
       const files = (req.files as Express.Multer.File[] | undefined) ?? [];
       const body = (req.body ?? {}) as Record<string, unknown>;
-      const suppliedCode =
-        (typeof body.code === 'string' ? body.code : null) ?? req.get('x-upload-code') ?? '';
-
-      if (!config.galleryUploadCode) {
-        cleanupFiles(files);
-        throw errors.notConfigured('Guest uploads are not enabled. Ask the organiser for the upload code.');
-      }
-      if (!suppliedCode || !safeEqual(suppliedCode.trim(), config.galleryUploadCode)) {
-        cleanupFiles(files);
-        throw new ApiError(403, 'UPLOAD_CODE_REQUIRED', 'A valid gallery upload code is required.');
-      }
       if (files.length === 0) {
         throw errors.validation('Choose at least one photo or video to upload.');
       }

@@ -3,8 +3,6 @@ import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createTestContext, login, type LoginResult, type TestContext } from './helpers.js';
 
-const UPLOAD_CODE = 'test-upload-code';
-
 async function makeJpeg(width = 160, height = 120): Promise<Buffer> {
   return sharp({
     create: { width, height, channels: 3, background: { r: 114, g: 47, b: 55 } },
@@ -13,8 +11,8 @@ async function makeJpeg(width = 160, height = 120): Promise<Buffer> {
     .toBuffer();
 }
 
-function upload(ctx: TestContext, file: Buffer, options: { name?: string; code?: string | null } = {}) {
-  const req = request(ctx.app)
+function upload(ctx: TestContext, file: Buffer, options: { name?: string } = {}) {
+  return request(ctx.app)
     .post('/api/v1/gallery/uploads')
     .field('caption', 'Test photo')
     .field('album', 'Reception')
@@ -23,8 +21,6 @@ function upload(ctx: TestContext, file: Buffer, options: { name?: string; code?:
       filename: options.name ?? 'photo.jpg',
       contentType: 'image/jpeg',
     });
-  if (options.code !== null) req.set('x-upload-code', options.code ?? UPLOAD_CODE);
-  return req;
 }
 
 describe('gallery uploads and moderation', () => {
@@ -40,19 +36,18 @@ describe('gallery uploads and moderation', () => {
     await ctx.close();
   });
 
-  it('requires a valid upload code', async () => {
+  it('allows a guest to upload without a code and can be disabled by the organiser', async () => {
     const jpeg = await makeJpeg();
-    const missing = await upload(ctx, jpeg, { code: null }).expect(403);
-    expect(missing.body.error.code).toBe('UPLOAD_CODE_REQUIRED');
-
-    const wrong = await upload(ctx, jpeg, { code: 'wrong-code' }).expect(403);
-    expect(wrong.body.error.code).toBe('UPLOAD_CODE_REQUIRED');
+    const accepted = await upload(ctx, jpeg).expect(201);
+    expect(accepted.body.accepted).toHaveLength(1);
+    ctx.config.guestUploadsEnabled = false;
+    const disabled = await upload(ctx, jpeg).expect(503);
+    expect(disabled.body.error.code).toBe('NOT_CONFIGURED');
   });
 
   it('rejects an empty batch', async () => {
     await request(ctx.app)
       .post('/api/v1/gallery/uploads')
-      .set('x-upload-code', UPLOAD_CODE)
       .expect(400);
   });
 

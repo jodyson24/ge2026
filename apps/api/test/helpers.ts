@@ -75,7 +75,7 @@ export async function createTestContext(
     R2_ENDPOINT: '',
     R2_ACCESS_KEY_ID: '',
     R2_SECRET_ACCESS_KEY: '',
-    GALLERY_UPLOAD_CODE: 'test-upload-code',
+    GUEST_UPLOADS_ENABLED: 'true',
     SESSION_SECRET: 'test-session-secret-0123456789abcdef',
     OUTBOX_ENCRYPTION_KEY: 'test-outbox-key-0123456789abcdef',
     DASHBOARD_USERNAME: 'afolabi',

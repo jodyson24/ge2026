@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { EVENT } from '@ge2026/shared';
 import type { MediaItem } from '@ge2026/shared';
-import { api, ApiError, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../lib/api';
 import { photoUrl } from '../lib/photos';
 
 const PAGE_SIZE = 24;
@@ -19,7 +19,6 @@ export function Gallery() {
   const [portrait, setPortrait] = useState<string | null>(null);
 
   const [showUpload, setShowUpload] = useState(false);
-  const [code, setCode] = useState('');
   const [uploaderName, setUploaderName] = useState('');
   const [caption, setCaption] = useState('');
   const [uploadAlbum, setUploadAlbum] = useState('');
@@ -82,7 +81,6 @@ export function Gallery() {
     }
     const form = new FormData();
     for (const file of Array.from(files)) form.append('files', file);
-    form.append('code', code.trim());
     if (uploaderName.trim()) form.append('uploaderName', uploaderName.trim());
     if (caption.trim()) form.append('caption', caption.trim());
     if (uploadAlbum.trim()) form.append('album', uploadAlbum.trim());
@@ -101,11 +99,7 @@ export function Gallery() {
         .then((data) => setAlbums(data.albums))
         .catch(() => undefined);
     } catch (caught) {
-      if (caught instanceof ApiError && caught.code === 'UPLOAD_CODE_REQUIRED') {
-        setUploadError('That upload code is not valid. Ask an organiser for the current code.');
-      } else {
-        setUploadError(errorMessage(caught));
-      }
+      setUploadError(errorMessage(caught));
     } finally {
       setProgress(null);
     }
@@ -191,19 +185,7 @@ export function Gallery() {
           <p className="muted" style={{ fontSize: '0.9rem' }}>
             {EVENT.gallery.consent}
           </p>
-          <div className="form-row form-row--2">
-            <div className="field">
-              <label htmlFor="uploadCode">Upload code</label>
-              <input
-                id="uploadCode"
-                className="input"
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                autoComplete="off"
-                required
-              />
-              <span className="field__hint">Ask an organiser for the event upload code.</span>
-            </div>
+          <div className="form-row">
             <div className="field">
               <label htmlFor="uploaderName">Your name (optional)</label>
               <input

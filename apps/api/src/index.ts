@@ -26,8 +26,8 @@ async function main(): Promise<void> {
   if (!config.emailConfigured) {
     console.warn('[api] SMTP is not configured; notifications will be marked "not configured".');
   }
-  if (!config.galleryUploadCode) {
-    console.warn('[api] GALLERY_UPLOAD_CODE is not set; guest gallery uploads are disabled.');
+  if (!config.guestUploadsEnabled) {
+    console.warn('[api] guest gallery uploads are disabled.');
   }
   if (config.database.ssl && !config.database.ssl.rejectUnauthorized) {
     console.warn(

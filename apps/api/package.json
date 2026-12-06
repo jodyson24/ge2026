@@ -12,7 +12,6 @@
     "test": "vitest run",
     "migrate": "tsx src/cli/migrate.ts",
     "seed": "tsx src/cli/seed.ts",
-    "upload:code": "tsx src/cli/upload-code.ts",
     "invitations:import": "tsx src/cli/import-invitations.ts",
     "backup": "tsx src/cli/backup.ts",
     "qr": "tsx src/cli/qr.ts",

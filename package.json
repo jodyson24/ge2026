@@ -21,7 +21,6 @@
     "start": "npm run start -w @ge2026/api",
     "migrate": "npm run migrate -w @ge2026/api",
     "seed": "npm run seed -w @ge2026/api --",
-    "upload:code": "npm run upload:code -w @ge2026/api --",
     "invitations:import": "npm run invitations:import -w @ge2026/api --",
     "backup": "npm run backup -w @ge2026/api",
     "qr": "npm run qr -w @ge2026/api",

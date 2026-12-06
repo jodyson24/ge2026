@@ -145,7 +145,7 @@ Errors: `404 PASS_NOT_FOUND`, `410 PASS_REVOKED`, `410 PASS_EXPIRED`, `410 PASS_
 - `GET /gallery/albums` → `{ "albums": [{ "album": "Ceremony", "count": 12 }] }`.
 - `GET /gallery/media/:id/thumb|display|video|download` — published derivatives only. `download` is an attachment with sanitised metadata for images. `thumb`/`display` are WebP with EXIF/GPS stripped. Missing/unpublished media → `404 NOT_FOUND`.
 - `POST /gallery/media/:id/report` — body `{ "reason": "min 3 chars" }` → `202 { "ok": true }`. Reporting may auto-unpublish if the organiser enables that setting (default off).
-- `POST /gallery/uploads` — `multipart/form-data`, field `files` (1–10), plus `code` (or `x-upload-code` header), optional `caption`, `uploaderName`, `album`.
+- `POST /gallery/uploads` — public code-free `multipart/form-data`, field `files` (1–10), optional `caption`, `uploaderName`, `album`. Guest RSVP or check-in is not required. The organiser can pause public uploads with `GUEST_UPLOADS_ENABLED=false`.
 
   ```json
   {
@@ -154,7 +154,7 @@ Errors: `404 PASS_NOT_FOUND`, `410 PASS_REVOKED`, `410 PASS_EXPIRED`, `410 PASS_
   }
   ```
 
-  Status is `201` if anything was accepted, `200` if only rejections. Limits: 15 MB per image, 100 MB per video, 10 files per batch, configured total quota and disk-space checks. Accepted types: JPEG, PNG, WebP, MP4, WebM. Rejected uploads are stored in quarantine and never published. Errors: `403 UPLOAD_CODE_REQUIRED` (missing/wrong code), `503 NOT_CONFIGURED` (no guest code set), `413 UPLOAD_LIMIT`, `400 VALIDATION_ERROR`, `429 RATE_LIMITED`.
+  Status is `201` if anything was accepted, `200` if only rejections. Limits: 15 MB per image, 100 MB per video, 10 files per batch, configured total quota and disk-space checks. Accepted types: JPEG, PNG, WebP, MP4, WebM. Rejected uploads are stored in quarantine and never published. Errors: `503 NOT_CONFIGURED` (guest uploads paused), `413 UPLOAD_LIMIT`, `400 VALIDATION_ERROR`, `429 RATE_LIMITED`.
 
 ---
 
@@ -294,7 +294,6 @@ All require a valid staff session. Every session created by the shared dashboard
 | 403 | `FORBIDDEN` | Policy does not permit the action. |
 | 403 | `CSRF_INVALID` | Missing/mismatched `x-csrf-token`. |
 | 403 | `ORIGIN_REJECTED` | Unsafe request from a foreign origin. |
-| 403 | `UPLOAD_CODE_REQUIRED` | Missing or wrong guest gallery upload code. |
 | 404 | `NOT_FOUND` | Unknown resource or endpoint. |
 | 404 | `PASS_NOT_FOUND` | No pass for that token. |
 | 409 | `RSVP_EXISTS` | Duplicate contact already registered. |
@@ -311,4 +310,4 @@ All require a valid staff session. Every session created by the shared dashboard
 | 413 | `UPLOAD_LIMIT` | File exceeds size or batch limits. |
 | 429 | `RATE_LIMITED` | Too many requests for that scope. |
 | 500 | `INTERNAL` | Unexpected server error; only the request ID is logged. |
-| 503 | `NOT_CONFIGURED` | Feature disabled (e.g. guest uploads without a code). |
+| 503 | `NOT_CONFIGURED` | Feature disabled (e.g. guest uploads paused by the organiser). |

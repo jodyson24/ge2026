@@ -15,7 +15,7 @@ Wedding website and admission platform for **Gift & Emmanuel**, Saturday **12 De
 - [Environment variables](#environment-variables)
 - [Commands](#commands)
 - [Staff access (shared dashboard login)](#staff-access-shared-dashboard-login)
-- [Guest gallery upload code](#guest-gallery-upload-code)
+- [Guest gallery uploads](#guest-gallery-uploads)
 - [Invitation roster and companion allowances](#invitation-roster-and-companion-allowances)
 - [Printed QR codes](#printed-qr-codes)
 - [Backup and restore](#backup-and-restore)
@@ -37,7 +37,7 @@ Wedding website and admission platform for **Gift & Emmanuel**, Saturday **12 De
 - `/` — editorial home: hero, names, date, venue and schedule, families, invitation and adults-only policy, attire palette, placeholder story chapters, countdown in Africa/Lagos that switches to event-day and post-event copy, prominent **Confirm attendance** CTA.
 - `/rsvp` — shared-link RSVP. No unique code, no guest match and no manual approval for ordinary RSVP. Collects full name, phone (normalised to E.164), email, attending yes/no, requested companions (names where known), privacy acknowledgement and optional WhatsApp consent. Shows requested/approved/pending companions explicitly. Automatic approval for the primary RSVP; companions within a per-person allowance are auto-approved, excess requests stay pending independently.
 - `/pass/:token` — private, read-only digital pass with name, approved party size, attendee list, event details, QR, print/save. `no-store`, `noindex`, `no-referrer`.
-- `/gallery` — public gallery with albums, captions, pagination, lightbox, individual downloads and guest upload (valid upload code required). Guest uploads publish immediately after automated safety validation; failed files never publish. Reporting, organiser unpublish/delete.
+- `/gallery` — public gallery with albums, captions, pagination, lightbox, individual downloads and code-free guest upload. Guest uploads publish immediately after automated safety validation; failed files never publish. Reporting, organiser unpublish/delete.
 - `/event-desk` — staff dashboard behind one shared username/password login. Scanner (rear camera, lazy-loaded), manual search, guest list, partial-party check-in, walk-ins, CSV exports, emergency register, media moderation, outbox delivery status with retry, capacity settings.
 - Accessible 404 and error states, reduced-motion support, keyboard navigation, labelled inputs, visible focus states.
 
@@ -170,7 +170,7 @@ All variables are read from the repository-root `.env` (server-only). Never expo
 | `DASHBOARD_USERNAME` | `afolabi` | Shared event-desk username for the couple, planner and gate team. |
 | `DASHBOARD_PASSWORD_FILE` | empty | Path to a protected, Git-ignored file containing the shared event-desk password. Required for the recommended deployment setup. |
 | `DASHBOARD_PASSWORD` | `afolabi` | Legacy environment fallback for tests and older installations. Do not put a production password in `.env`; the file takes precedence. Production rejects the default. |
-| `GALLERY_UPLOAD_CODE` | empty | Shared guest upload capability. Empty disables guest uploads (staff uploads still work). Rotate after the event. |
+| `GUEST_UPLOADS_ENABLED` | `true` | Guests can upload without a code. Set `false` and restart the API to pause guest uploads; staff uploads remain available. |
 | `STAFF_SESSION_HOURS` | `12` | Dashboard session lifetime. Use a longer value for event day. |
 | `TRUST_PROXY` | `0` (example file sets `1`) | Set `1` behind one trusted HTTPS proxy. |
 | `MIGRATIONS_DIR` | `./migrations` | Override only for non-standard layouts. |
@@ -190,7 +190,6 @@ Fixed limits (code constants): images 15 MB, videos 100 MB, 10 files per batch. 
 | `npm run migrate` | Apply pending migrations and report them. |
 | `npm run seed -- --reset --yes` | Replace guest data with synthetic fixtures (settings preserved; required to overwrite an existing roster). |
 | `npm run dashboard:credentials` | Show the dashboard username and where the password comes from (never prints the password). |
-| `npm run upload:code -- --write-env` | Generate a guest gallery upload code, optionally write it to `.env`. A copy is kept in `storage/gallery-upload-code.txt`. Restart the API afterwards. |
 | `npm run invitations:import -- --file docs/samples/invitations-sample.csv` | Import a private invitation/allowance roster from CSV. |
 | `npm run qr` | Generate `docs/qr/landing.png` and `docs/qr/rsvp.png` for `APP_URL`. |
 | `npm run backup` | Export every table to JSONL under `storage/backups/backup-<timestamp>/` with `manifest.json` (plus local media when the local driver is active). |
@@ -223,13 +222,9 @@ Sessions last `STAFF_SESSION_HOURS` (default 12). There are no capability links 
 
 ---
 
-## Guest gallery upload code
+## Guest gallery uploads
 
-```bash
-npm run upload:code -- --write-env
-```
-
-This writes `GALLERY_UPLOAD_CODE` to `.env` and prints the code. Restart the API. Distribute the code privately or via the event-day instructions; the gallery shows the upload form but requires the code. Guest uploads publish immediately after automated validation. Rotate the code after the wedding (rerun the command, update guests' instructions as needed). Empty code disables guest uploads while staff/organiser uploads continue to work.
+Guests can upload directly from `/gallery` without a code or RSVP lookup, including guests registered manually at the gate. Uploaded files publish immediately only after automated validation and derivative processing. This means anyone with the public site URL can submit files. File type and size checks, total quota, per-IP rate limits, reporting and organiser removal remain active. Set `GUEST_UPLOADS_ENABLED=false` in the server `.env` and restart the API to pause guest uploads during abuse or a storage incident; staff uploads remain available.
 
 ---
 
@@ -353,7 +348,7 @@ Production bundle from the verified build:
 
 Initial JS ≈ 93 KB gzip and CSS ≈ 5 KB gzip, within the AGENTS budgets (≤ 180 KB JS, ≤ 50 KB CSS). The scanner is only fetched when scanning on the Event Desk.
 
-Coverage highlights (integration tests): valid/invalid/revoked/expired/rotated passes; automatic RSVP and duplicate prevention; declines revoke passes; invitation allowances (auto-approved within allowance, excess pending); companion request bounds; phone/privacy/honeypot validation; hard capacity waitlist; idempotent RSVP; resend without duplicate passes; dashboard login (wrong and correct credentials, case-insensitive username); CSRF and origin rejection; session expiry/logout; no legacy link endpoints; duplicate and partial check-ins; organiser-only reversal with audit; walk-in approval, policy and capacity; summary metrics without double counting; duplicate-name search with masked contacts; CSV formula-injection guard; gallery code enforcement, type/size/quota rejection, immediate publication, derivatives/downloads, reporting, unpublish/republish/delete; outbox not-configured, sent with payload purge, retry/backoff to failure; 250 synthetic attendees with pagination and exports.
+Coverage highlights (integration tests): valid/invalid/revoked/expired/rotated passes; automatic RSVP and duplicate prevention; declines revoke passes; invitation allowances (auto-approved within allowance, excess pending); companion request bounds; phone/privacy/honeypot validation; hard capacity waitlist; idempotent RSVP; resend without duplicate passes; dashboard login (wrong and correct credentials, case-insensitive username); CSRF and origin rejection; session expiry/logout; no legacy link endpoints; duplicate and partial check-ins; organiser-only reversal with audit; walk-in approval, policy and capacity; summary metrics without double counting; duplicate-name search with masked contacts; CSV formula-injection guard; code-free gallery upload and organiser pause, type/size/quota rejection, immediate publication, derivatives/downloads, reporting, unpublish/republish/delete; outbox not-configured, sent with payload purge, retry/backoff to failure; 250 synthetic attendees with pagination and exports.
 
 Notes:
 
@@ -373,7 +368,7 @@ Notes:
 4. **SMTP** — host, port, TLS mode, credentials and a **verified sender**. Test one message to an owner-controlled mailbox; do not send to real guests before approval.
 5. **Reverse proxy** — forward `X-Forwarded-For`/`Proto`, keep same-origin API and SPA, do not expose the `storage/` directory, the database or the R2 bucket.
 6. **Capacity policy** — decide whether to enable `HARD_CAPACITY`; choose walk-in policy (`organiser` default, `supervisor` or `disabled`).
-7. **Gallery** — generate and distribute `GALLERY_UPLOAD_CODE`; agree the retention window and removal contact.
+7. **Gallery** — agree the retention window and removal contact; monitor quota, reports and uploads because the public form requires no code.
 8. **Rehearsal** — multiple phones on HTTPS, scanner permission flow, partial arrivals, duplicate scans, paper register fallback, backup/restore.
 
 ---
@@ -412,7 +407,7 @@ Notes:
 3. Approve (or decline) public display of the RSVP phone numbers.
 4. Provide the couple's story text, photographs and any videos; confirm hero crops.
 5. Decide whether to enable a hard capacity and choose the walk-in policy for event day.
-6. Agree guest upload-code distribution and the post-event media retention window.
+6. Agree the post-event media retention window and removal contact. **Owner decision, 6 December 2026:** guests upload without a code or RSVP lookup; this overrides the earlier code requirement. The public upload route stays rate-limited and can be paused with `GUEST_UPLOADS_ENABLED=false`.
 7. Decide whether WhatsApp notifications are required (official Business API only) and supply the provider.
 8. Confirm the final privacy/retention and purge plan after the wedding.
 
