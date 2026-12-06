@@ -1,0 +1,9 @@
+label,email,phone,allowance,status
+Afolabi Family,afolabi.family@example.test,0803 555 0101,2,active
+Dr. Ada Obi,ada.obi@example.test,+234 806 555 0102,1,active
+Mr & Mrs Bello,,0806 555 0103,2,active
+"Tunde & Folake, synthetic",tunde.folake@example.test,0807 555 0104,0,active
+Chioma Eze (synthetic),chioma.eze@example.test,,3,active
+Household Sample,household.sample@example.test,0814 555 0108,4,active
+Synthetic Decline,decline.sample@example.test,0812 555 0107,1,inactive
+Gate Rehearsal Guest,,0809 555 0105,0,inactive

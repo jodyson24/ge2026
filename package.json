@@ -1,0 +1,44 @@
+{
+  "name": "ge2026",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gift & Emmanuel wedding website and admission platform",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @ge2026/shared && concurrently -k -n shared,api,web -c gray,blue,magenta \"npm:dev:shared\" \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:shared": "npm run dev -w @ge2026/shared",
+    "dev:api": "npm run dev -w @ge2026/api",
+    "dev:web": "npm run dev -w @ge2026/web",
+    "build": "npm run build -w @ge2026/shared && npm run build -w @ge2026/api && npm run build -w @ge2026/web",
+    "start": "npm run start -w @ge2026/api",
+    "migrate": "npm run migrate -w @ge2026/api",
+    "seed": "npm run seed -w @ge2026/api --",
+    "upload:code": "npm run upload:code -w @ge2026/api --",
+    "invitations:import": "npm run invitations:import -w @ge2026/api --",
+    "backup": "npm run backup -w @ge2026/api",
+    "qr": "npm run qr -w @ge2026/api",
+    "test": "npm run test -w @ge2026/shared && npm run test -w @ge2026/api && npm run test -w @ge2026/web",
+    "typecheck": "npm run build -w @ge2026/shared && npm run typecheck -w @ge2026/shared && npm run typecheck -w @ge2026/api && npm run typecheck -w @ge2026/web",
+    "lint": "eslint .",
+    "e2e": "playwright test",
+    "dashboard:credentials": "npm run dashboard:credentials -w @ge2026/api --"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.49.1",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.14.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.1",
+    "vite": "^6.4.6"
+  }
+}
