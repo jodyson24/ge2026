@@ -200,21 +200,28 @@ export async function seedParties(
     const phone = `+234811${String(i).padStart(7, '0')}`;
     partyRows.push([
       partyId,
+      'invited',
+      null,
       `Bulk Guest ${i + 1}`,
       email,
       email,
       phone,
       phone,
+      'confirmed',
       companions,
       companions,
       JSON.stringify(Array.from({ length: companions }, (_, n) => `Companion ${n + 1}`)),
       now,
+      null,
+      null,
+      null,
+      null,
       now,
       now,
     ]);
-    attendeeRows.push([newId(), partyId, `Bulk Guest ${i + 1}`, now]);
+    attendeeRows.push([newId(), partyId, `Bulk Guest ${i + 1}`, 'primary', 'approved', now]);
     for (let n = 0; n < companions; n += 1) {
-      attendeeRows.push([newId(), partyId, `Companion ${n + 1}`, now]);
+      attendeeRows.push([newId(), partyId, `Companion ${n + 1}`, 'companion', 'approved', now]);
     }
     total += size;
   }
