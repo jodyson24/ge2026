@@ -56,6 +56,7 @@ const envSchema = z.object({
   // --- Shared dashboard login --------------------------------------------
   DASHBOARD_USERNAME: z.string().optional().default('afolabi'),
   DASHBOARD_PASSWORD: z.string().optional().default('afolabi'),
+  DASHBOARD_PASSWORD_FILE: z.string().optional().default(''),
 
   STAFF_SESSION_HOURS: z.coerce.number().min(0.1).max(168).default(12),
   TRUST_PROXY: z.string().optional().default('0'),
@@ -283,7 +284,10 @@ export function loadConfig(overrides: NodeJS.ProcessEnv = {}): Config {
   }
 
   const dashboardUsername = trimmed(env.DASHBOARD_USERNAME);
-  const dashboardPassword = env.DASHBOARD_PASSWORD ?? '';
+  const passwordFile = trimmed(env.DASHBOARD_PASSWORD_FILE);
+  const dashboardPassword = passwordFile
+    ? fs.readFileSync(resolveFromRoot(passwordFile), 'utf8').trim()
+    : env.DASHBOARD_PASSWORD ?? '';
   if (!dashboardUsername || !dashboardPassword) {
     throw new Error('DASHBOARD_USERNAME and DASHBOARD_PASSWORD are required.');
   }

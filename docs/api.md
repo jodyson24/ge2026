@@ -166,7 +166,7 @@ All require a valid staff session. Every session created by the shared dashboard
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| `POST` | `/staff/session` | Body `{ "username", "password" }` → `201 { role, label, expiresAt }`; sets cookies. Credentials are checked against `DASHBOARD_USERNAME`/`DASHBOARD_PASSWORD` in constant time; `401` if wrong, `429` after too many attempts. |
+| `POST` | `/staff/session` | Body `{ "username", "password" }` → `201 { role, label, expiresAt }`; sets cookies. Credentials are checked against `DASHBOARD_USERNAME` and the protected `DASHBOARD_PASSWORD_FILE` in constant time; `401` if wrong, `429` after too many attempts. |
 | `GET` | `/staff/session` | `{ role, label, expiresAt }` |
 | `DELETE` | `/staff/session` | `204`; revokes the session and clears cookies. |
 

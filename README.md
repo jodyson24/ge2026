@@ -78,6 +78,8 @@ storage/        Local scratch (gitignored): upload quarantine, backups, dev-mail
 ```bash
 npm install
 cp .env.example .env
+mkdir -p storage
+openssl rand -base64 36 > storage/dashboard-password
 ```
 
 Edit `.env` for local use at minimum:
@@ -101,7 +103,7 @@ npm run dev
 
 - Web: http://localhost:5173 (Vite proxies `/api` and `/healthz` to the API).
 - API: http://localhost:4000, health check at `/healthz` (reports database connectivity and the active media driver).
-- Event desk: http://localhost:5173/event-desk — sign in with `DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD` (defaults `afolabi` / `afolabi`).
+- Event desk: http://localhost:5173/event-desk — sign in with `DASHBOARD_USERNAME` and the password in `DASHBOARD_PASSWORD_FILE` (the development fallback is `afolabi`).
 - Without SMTP, notification previews are written as JSON to `storage/dev-mail/` and outbox rows show `not_configured`.
 
 The seed deterministically creates 250 synthetic individuals across mixed party sizes (including some declined parties) so the Event Desk can be exercised. It is **not** real guest data. `--reset` without `--yes` is refused. Seeding refuses to overwrite an existing guest roster unless `--reset --yes` is given.
@@ -120,7 +122,7 @@ NODE_ENV=production npm start
 - `npm start` serves the API and the built SPA from the same origin on `PORT` (default 4000). `WEB_DIST_PATH` defaults to `apps/web/dist`.
 - Run behind an HTTPS reverse proxy and set `TRUST_PROXY=1` so client IPs, rate limits and secure cookies behave correctly.
 - Migrations run automatically at API start; `npm run migrate` applies them explicitly.
-- Required in production: `SESSION_SECRET` and `OUTBOX_ENCRYPTION_KEY` (>= 32 chars), `APP_URL` matching the public HTTPS origin, and `POSTGRESQL_DATABASE_URL`. Change `DASHBOARD_PASSWORD` before the event.
+- Required in production: `SESSION_SECRET` and `OUTBOX_ENCRYPTION_KEY` (>= 32 chars), `APP_URL` matching the public HTTPS origin, and `POSTGRESQL_DATABASE_URL`. Set a unique dashboard password in the protected file before the event.
 - Set `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` to store media in Cloudflare R2; `MEDIA_STORAGE_DRIVER=auto` (default) switches to R2 as soon as credentials are present.
 - Capacity and check-in writes take a PostgreSQL advisory lock inside a transaction, so two API instances can safely share one database. In-process rate-limit counters are per instance.
 
@@ -163,7 +165,8 @@ All variables are read from the repository-root `.env` (server-only). Never expo
 | `SESSION_SECRET` | dev fallback | Required in production (>= 32 chars). Used for staff session material. |
 | `OUTBOX_ENCRYPTION_KEY` | dev fallback | Required in production (>= 32 chars). AES-256-GCM key for queued notification payloads. |
 | `DASHBOARD_USERNAME` | `afolabi` | Shared event-desk username for the couple, planner and gate team. |
-| `DASHBOARD_PASSWORD` | `afolabi` | Shared event-desk password. **Change before the event**; it lives only in the server environment. |
+| `DASHBOARD_PASSWORD_FILE` | empty | Path to a protected, Git-ignored file containing the shared event-desk password. Required for the recommended deployment setup. |
+| `DASHBOARD_PASSWORD` | `afolabi` | Legacy environment fallback for tests and older installations. Do not put a production password in `.env`; the file takes precedence. Production rejects the default. |
 | `GALLERY_UPLOAD_CODE` | empty | Shared guest upload capability. Empty disables guest uploads (staff uploads still work). Rotate after the event. |
 | `STAFF_SESSION_HOURS` | `12` | Dashboard session lifetime. Use a longer value for event day. |
 | `TRUST_PROXY` | `0` (example file sets `1`) | Set `1` behind one trusted HTTPS proxy. |
@@ -203,10 +206,10 @@ The event desk uses **one shared username and password** for the couple, planner
 
 ```dotenv
 DASHBOARD_USERNAME=afolabi
-DASHBOARD_PASSWORD=afolabi
+DASHBOARD_PASSWORD_FILE=./storage/dashboard-password
 ```
 
-The defaults match what the owner requested; change `DASHBOARD_PASSWORD` in `.env` before the wedding and restart the API to rotate it. `npm run dashboard:credentials` prints the username and reminds you where the password lives.
+The password file is Git-ignored. Restrict it to the account running the API, put a unique password in it, and restart the API to rotate it. On this workstation, read it locally with `Get-Content storage/dashboard-password` when you need to share it privately with trusted staff. `npm run dashboard:credentials` never prints the password.
 
 1. Open `${APP_URL}/event-desk` (the discreet footer link also points there).
 2. Enter the shared username and password. `POST /api/v1/staff/session` verifies them in constant time against the environment, then sets an HttpOnly, `SameSite=Strict` session cookie plus a readable CSRF cookie.
@@ -363,7 +366,7 @@ Notes:
 
 1. **Hosting** — a Node.js host for the API/SPA. PostgreSQL is the Aiven instance in `.env`; media lives in Cloudflare R2. The host only needs a small persistent directory for `storage/` scratch, dev-mail and backup exports.
 2. **DNS and TLS** — `ge26.sivarenterprise.com` (or the confirmed domain) resolving to the host, HTTPS certificate and HTTP→HTTPS redirect. Verify the destination encoded in already-printed invitations.
-3. **Environment** — production `.env` with `APP_URL`, `POSTGRESQL_DATABASE_URL`, `R2_ENDPOINT`/`R2_BUCKET`/`R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`, strong `SESSION_SECRET` and `OUTBOX_ENCRYPTION_KEY`, the `DASHBOARD_USERNAME`/`DASHBOARD_PASSWORD` you intend to use, `TRUST_PROXY=1` and `NODE_ENV=production`.
+3. **Environment** — production `.env` with `APP_URL`, `POSTGRESQL_DATABASE_URL`, `R2_ENDPOINT`/`R2_BUCKET`/`R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`, strong `SESSION_SECRET` and `OUTBOX_ENCRYPTION_KEY`, `DASHBOARD_USERNAME`, `DASHBOARD_PASSWORD_FILE`, `TRUST_PROXY=1` and `NODE_ENV=production`. Provision the password file separately with owner-only permissions.
 4. **SMTP** — host, port, TLS mode, credentials and a **verified sender**. Test one message to an owner-controlled mailbox; do not send to real guests before approval.
 5. **Reverse proxy** — forward `X-Forwarded-For`/`Proto`, keep same-origin API and SPA, do not expose the `storage/` directory, the database or the R2 bucket.
 6. **Capacity policy** — decide whether to enable `HARD_CAPACITY`; choose walk-in policy (`organiser` default, `supervisor` or `disabled`).
