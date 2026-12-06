@@ -200,7 +200,7 @@ export async function seedParties(
     const phone = `+234811${String(i).padStart(7, '0')}`;
     partyRows.push([
       partyId,
-      'invited',
+      'guest',
       null,
       `Bulk Guest ${i + 1}`,
       email,
