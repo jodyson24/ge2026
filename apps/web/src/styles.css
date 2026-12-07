@@ -1446,11 +1446,70 @@ table.data th {
   display: none;
 }
 
+/* ---------- Gifting ---------- */
+
+.gifting-section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5rem);
+}
+
+.gifting-section > img {
+  width: 100%;
+  max-height: 450px;
+  object-fit: cover;
+  border-radius: 180px 180px var(--radius-sm) var(--radius-sm);
+}
+
+.gifting-details h2 { margin-bottom: 0.5rem; }
+.gifting-details > p { max-width: 55ch; color: var(--ink-soft); }
+.gifting-details__account { margin: 1.2rem 0 1.6rem; display: grid; gap: 0.6rem; }
+.gifting-details__account > div { border-top: 1px solid var(--line); padding-top: 0.45rem; }
+.gifting-details dt { color: var(--ink-soft); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.gifting-details dd { margin: 0; color: var(--burgundy-deep); font-weight: 650; overflow-wrap: anywhere; }
+.gifting-details__account > div:nth-child(2) dd { font-family: var(--font-display); font-size: clamp(1.6rem, 5vw, 2.3rem); letter-spacing: 0.04em; }
+
+.gifting-details--compact { max-width: 300px; }
+.gifting-details--compact h2 { font-size: 1.25rem; }
+.site-footer .gifting-details--compact p { font-size: 0.8rem; }
+.gifting-details--compact .gifting-details__account { margin: 0.6rem 0; gap: 0.25rem; }
+.gifting-details--compact .gifting-details__account > div:nth-child(2) dd { font-size: 1.25rem; }
+
+.gifting-dialog {
+  width: min(900px, calc(100% - 2rem));
+  max-height: min(90dvh, 760px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--ivory-raised);
+  box-shadow: 0 24px 90px rgba(42, 34, 32, 0.24);
+  overflow: auto;
+}
+
+.gifting-dialog::backdrop { background: rgba(42, 34, 32, 0.38); backdrop-filter: blur(3px); }
+.gifting-dialog__grid { display: grid; grid-template-columns: 43% 57%; }
+.gifting-dialog__grid > img { width: 100%; height: 100%; min-height: 470px; object-fit: cover; }
+.gifting-dialog__body { position: relative; padding: clamp(2rem, 5vw, 3.8rem); align-self: center; }
+.gifting-dialog__close { position: absolute; top: 0.7rem; right: 0.9rem; border: 0; background: transparent; color: var(--burgundy-deep); font-size: 2rem; cursor: pointer; line-height: 1; }
+.gifting-dialog .gifting-details h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+
+@media (max-width: 650px) {
+  .gifting-section { grid-template-columns: 1fr; }
+  .gifting-section > img { max-height: 320px; }
+  .gifting-dialog__grid { grid-template-columns: 1fr; }
+  .gifting-dialog__grid > img { height: 180px; min-height: 0; object-position: center 35%; }
+  .gifting-dialog__body { padding: 1.3rem 1.5rem 1.7rem; }
+  .gifting-dialog .gifting-details h2 { font-size: 1.65rem; }
+  .gifting-dialog .gifting-details__account { margin: 0.7rem 0 1rem; gap: 0.25rem; }
+}
+
 /* ---------- Print ---------- */
 
 @media print {
   .site-header,
   .site-footer,
+  .gifting-dialog,
   .no-print,
   .desk-topbar,
   .desk-tabs {

@@ -56,6 +56,12 @@ export const EVENT = {
     rsvpPhones: ['+234 909 858 8766', '+234 814 691 8359'],
     showPublicly: false,
   },
+  gifting: {
+    accountName: 'Gift & Emmanuel Joint Account',
+    accountNumber: '2290787993',
+    bank: 'Zenith Bank',
+    message: 'For those who would like to send us a gift, your kindness means so much to us. Thank you for celebrating with us.',
+  },
   palette: [
     { name: 'Burgundy', hex: '#722F37' },
     { name: 'Dusty Pink', hex: '#D4A5B0' },

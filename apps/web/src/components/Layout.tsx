@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { EVENT } from '@ge2026/shared';
+import { GiftingDetails, GiftingWelcome } from './Gifting';
 
 export function Layout() {
   const location = useLocation();
@@ -49,6 +50,7 @@ export function Layout() {
             <p>{EVENT.couple.hashtag}</p>
           </div>
           <div>
+            <GiftingDetails compact />
             <p>
               <Link to="/rsvp">Confirm attendance</Link> · <Link to="/gallery">Share moments</Link>
             </p>
@@ -60,6 +62,7 @@ export function Layout() {
           </div>
         </div>
       </footer>
+      <GiftingWelcome />
     </>
   );
 }

@@ -9,6 +9,7 @@ Wedding website and admission platform for **Gift & Emmanuel**, Saturday **12 De
 - [x] Public website, RSVP, passes, event desk, gallery and PostgreSQL migrations implemented and deployed.
 - [x] Lint, type checks, production build and PostgreSQL integration tests run; live HTTPS health, upload and download verified.
 - [x] Supplied couple photographs integrated into the home page and gallery.
+- [x] Owner-provided gifting account displayed in a first-visit modal, home section and footer (7 December 2026).
 - [x] Configure Brevo API delivery and verify a delivered test message to an owner-designated mailbox.
 - [ ] Configure PM2 boot startup and verify recovery after a controlled reboot.
 - [ ] Confirm durable media storage/backup, retention and restore procedure; R2 remains unconfigured.

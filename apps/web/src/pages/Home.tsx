@@ -6,6 +6,7 @@ import { api, errorMessage } from '../lib/api';
 import { Countdown } from '../components/Countdown';
 import { Reveal } from '../components/Reveal';
 import { photoUrl } from '../lib/photos';
+import { GiftingDetails } from '../components/Gifting';
 
 export function Home() {
   const [info, setInfo] = useState<PublicEventInfo | null>(null);
@@ -152,6 +153,13 @@ export function Home() {
           <div className="center mt-2">
             <Link className="btn btn--ghost" to="/gallery">See all photographs</Link>
           </div>
+        </div>
+      </section>
+
+      <section className="section section--tint" aria-label="A note on gifts">
+        <div className="container gifting-section">
+          <img src={photoUrl(EVENT.photos.preview[0], 480)} alt="Gift and Emmanuel together" width="480" height="600" loading="lazy" />
+          <GiftingDetails />
         </div>
       </section>
 
